@@ -1,7 +1,7 @@
 library(tidyverse)
 
 #latenz_data_chr <- read.csv('data_EmpraLatenz24_2025-02-21_11-48.csv', fileEncoding="UTF-16")
-latenz_data_num_raw <- read.csv('latenz_data.csv', fileEncoding="UTF-16")
+latenz_data_num_raw <- read_csv('data_EmpraLatenz24_2025-05-16_10-36.csv')
 
 #head(latenz_data_chr)
 head(latenz_data_num_raw)
@@ -169,12 +169,10 @@ latenz_data_num_cleaned[latenz_data_num_cleaned == -9] <- NA
 
 #Variablen im richtigen Format speichern
 latenz_data_num_typed <- latenz_data_num_cleaned
-latenz_data_num_typed$Erkenntnislatenz <- as.numeric(latenz_data_num_cleaned$Erkenntnislatenz)
+latenz_data_num_typed$Handlungslatenz <- as.numeric(latenz_data_num_cleaned$Erkenntnislatenz)
 latenz_data_num_typed$Gesamtlatenz <- as.numeric(latenz_data_num_cleaned$Gesamtlatenz)
 latenz_data_num_typed$Datum <- as.Date(latenz_data_num_cleaned$Datum, format = "%Y-%m-%d %H:%M:%S")
-latenz_data$Erhebungswelle <- as.factor(latenz_data$Erhebungswelle)
-latenz_data$Therapie <- as.factor(latenz_data$Therapie)
-latenz_data$Erkenntnis <- as.factor(latenz_data$Erkenntnis)
+
 
 #einzelne Variablen richtig skalieren
 latenz_data_num_scaled <- latenz_data_num_typed
@@ -184,7 +182,7 @@ latenz_data_num_scaled <- latenz_data_num_scaled %>% mutate(across(NGK_01:NGK_12
 
 #Mittel und Summenwerte, sowie Variablen für Erhebungswelle und Anzahl NAs berechnen
 latenz_data_num_erweitert <- mutate(latenz_data_num_typed,
-                                    Handlungslatenz = Gesamtlatenz - Erkenntnislatenz,
+                                    Erkenntnislatenz = Gesamtlatenz - Handlungslatenz,
                                     Kontaktangst_MW = rowMeans(select(latenz_data_num_typed, Kontaktangst_01:Kontaktangst_05), na.rm = TRUE),
                                     BHSS_EuK_MW = rowMeans(select(latenz_data_num_typed, BHSS_EuK_01:BHSS_EuK_10), na.rm = TRUE),
                                     BHSS_RuP_MW = rowMeans(select(latenz_data_num_typed, BHSS_RuP_01:BHSS_RuP_06), na.rm = TRUE),
@@ -206,24 +204,26 @@ latenz_data_num_erweitert <- mutate(latenz_data_num_typed,
                                     NAs = rowSums(is.na(latenz_data_num_typed))
                                     )
 
+latenz_data_num_erweitert$Erhebungswelle <- as.factor(latenz_data_num_erweitert$Erhebungswelle)
+latenz_data_num_erweitert$Therapie <- as.factor(latenz_data_num_erweitert$Therapie)
+
 #..._anderes Variablen umcodieren
-#inspect_latenz_Erstkontakt <- latenz_data_num_erweitert |> filter(Erstkontakt_anderes != "") |>
+#inspect_latenz_Erstkontakt <- latenz_data_num_erweitert |> filter(Erstkontakt == 7) |>
   #select(Case, Erstkontakt, Erstkontakt_anderes)
 
 latenz_data_num_erweitert <- latenz_data_num_erweitert |> mutate(Erstkontakt = case_when(
-                   Case %in% c() ~ 1, #1 = Hausaarzt
+                   Case %in% c() ~ 1, #1 = Hausarzt
                    Case %in% c(943, 998) ~ 2, #2 = 116117 bzw. Hotline o.ä.
-                   Case %in% c() ~ 3, #3 = Psychotherapie oder Psychiatrische Praxis
-                   Case %in% c(281, 462, 1164, 1174, 1413, 1643) ~ 4, #4 = Klinikaufenthalt, Notaufnahme, etc.
-                   Case %in% c(1189, 1258, 1275, 1447, 1453, 1507) ~ 5, #5 = Beratungsstelle an Uni oder beim AG
+                   Case %in% c(1518) ~ 3, #3 = Psychotherapie oder Psychiatrische Praxis
+                   Case %in% c(281, 462, 1164, 1174, 1413, 1643, 463, 1563) ~ 4, #4 = Klinikaufenthalt, Notaufnahme, etc.
+                   Case %in% c(1189, 1258, 1275, 1447, 1453, 1507, 1336) ~ 5, #5 = Beratungsstelle an Uni oder beim AG
                    Case %in% c(404, 595) ~ 6, #6 = Eltern
-                   Case %in% c(463, 1336, 1518, 1563) ~ 7, #7 = Sonstiges
+                   Case %in% c() ~ 7, #7 = Sonstiges
                    TRUE ~ Erstkontakt)) # Keep original value otherwise
 
 latenz_data_num_erweitert$Erstkontakt <- as.factor(latenz_data_num_erweitert$Erstkontakt)
 
-#inspect_latenz_Erkenntnis <- latenz_data_num_erweitert |> filter(Erkenntnis_anderes != "") 
-#|>  select(Case, Erkenntnis, Erkenntnis_anderes)
+#inspect_latenz_Erkenntnis <- latenz_data_num_erweitert |> filter(Erkenntnis == 5) |>  select(Case, Erkenntnis, Erkenntnis_anderes)
 
 
 latenz_data_num_erweitert <- latenz_data_num_erweitert %>% mutate(Erkenntnis = case_when(
@@ -240,4 +240,4 @@ latenz_data_num_erweitert$Erkenntnis <- as.factor(latenz_data_num_erweitert$Erke
 latenz_data_complete <- latenz_data_num_erweitert |> 
                           filter(NAs < 25)
 
-write.csv(latenz_data_complete, "latenz_data_complete.csv")
+write_csv(latenz_data_complete, "latenz_data_complete.csv")
