@@ -1,13 +1,7 @@
-#ggplot2 installieren
-#install.packages("ggplot2")
-#install.packages("stringr")
 library(tidyverse)
 
-#working directory einstellen
-#setwd('C:/Users/ann-k/sciebo/Arbeit/08 Promotion/05_Q2&3 2024 - BAs & Empra/Ergebnisse')
-
 #datensatz einlesen
-latenz_qual <- read.csv('latenz_DatenxUnterstützung.csv', sep=';', fileEncoding='latin1', check.names=F)
+latenz_qual <- read_csv('latenz_DatenxUnterstützung.csv')
 
 #daten vorbereiten
 anzahl_nennungen <- sapply(latenz_qual, function(x) sum(!is.na(x)))

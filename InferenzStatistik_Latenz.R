@@ -12,9 +12,10 @@ latenz_data <- read.csv('latenz_data_complete.csv')
 #geom_histogram(binwidth = 26, fill = "blue4", color = "blue4")
 
 ##Datensatz extrahieren nur mit interessierenden Werten
-latenz_data_corr <- latenz_data |> 
-  select(Gesamtlatenz, Erkenntnislatenz, Handlungslatenz, PHQ2_02_Sum, Kontaktangst_MW, BHSS_EuK_MW, BHSS_RuP_MW, BHSS_GefK_MW, SEK_Auf_MW, SEK_Klar_MW, SEK_Verst_MW, psyGK_MW, NGK_Sum,
-         DepSter_Lit_MW, DepSter_Mis_MW, TMF_MW, IASSR_MW, SupportSeeking_MW, ASKU_MW, SozU_MW)
+latenz_data_corr <- latenz_data %>%
+  select(Gesamtlatenz, Erkenntnislatenz, Handlungslatenz, PHQ2_Sum, Kontaktangst_MW, BHSS_EuK_MW, BHSS_RuP_MW, BHSS_GefK_MW, SEK_Auf_MW, SEK_Klar_MW, SEK_Verst_MW, psyGK_MW, NGK_Sum,
+         DepSter_Lit_MW, DepSter_Mis_MW, TMF_MW, IASSR_MW, SupportSeeking_MW, ASKU_MW, SozU_MW) %>%
+  filter(Gesamtlatenz < 150)
 
 ##Apa-Style Tabelle erstellen
 Latenz_Interkorr <- apa.cor.table(
@@ -25,6 +26,16 @@ Latenz_Interkorr <- apa.cor.table(
   show.sig.stars = TRUE,
   landscape = TRUE)
 
+scatterplot <- ggplot(data = latenz_data_corr, aes(x = Gesamtlatenz, y = SupportSeeking_MW))+
+geom_point() +
+  geom_smooth()
+
+print(scatterplot)
+
+boxplotGL <- ggplot(data = latenz_data_corr, aes(y = Gesamtlatenz))+
+  geom_boxplot()
+
+print(boxplotGL)
 #KORRELATIONSHYPOTHESEN
 
 ###Korrelations-Tests für Kontaktangst

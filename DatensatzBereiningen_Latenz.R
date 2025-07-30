@@ -1,3 +1,4 @@
+library(xlsx)
 library(tidyverse)
 
 #latenz_data_chr <- read.csv('data_EmpraLatenz24_2025-02-21_11-48.csv', fileEncoding="UTF-16")
@@ -55,7 +56,7 @@ latenz_data_num_rename <- rename(latenz_data_num_raw,
        Erkenntnis_anderes = LZ02_04,
        Erstkontakt = LZ03,
        Erstkontakt_anderes = LZ03_04,
-       Erkenntnislatenz = LZ04_01,
+       Handlungslatenz = LZ04_01,
        Gesamtlatenz = LZ05_01,
        Hürden = LZ08_01,
        Unterstützung = LZ09_01,
@@ -159,8 +160,38 @@ latenz_data_num_rename <- rename(latenz_data_num_raw,
        LetzteSeite = LASTPAGE
        )
 
+interim <- latenz_data_num_rename %>% select(Case, Alter, Gesamtlatenz, Handlungslatenz) %>% filter(!is.na(Gesamtlatenz) | !is.na(Handlungslatenz))
+write.xlsx(interim, "interim_numerisch.xlsx")
+
+latenz_data_num_numeric <- latenz_data_num_rename %>% mutate(Gesamtlatenz = case_when(
+                                                                Case == 190 ~ 12.5,
+                                                                Case == 351 ~ 416,
+                                                                Case == 521 ~ 260,
+                                                                Case == 998 ~ 301,
+                                                                Case == 1270 ~ 5.5,
+                                                                Case == 1285 ~ 301,
+                                                                Case == 1415 ~ 157,
+                                                                Case == 1534 ~ 156,
+                                                                Case ==  1645 ~ 261,
+                                                                Case == 1938 ~ 208,
+                                                                Case == 1953 ~ 5,
+                                                                Case %in% c(314, 1279, 1391, 1637, 1646, 1674) ~ NA_real_,
+                                                                TRUE ~ as.numeric(Gesamtlatenz))
+                                                ) %>% mutate(Handlungslatenz = case_when(
+                                                                Case == 517 ~ 0,
+                                                                Case == 848 ~ 0.5,
+                                                                Case == 1331 ~ 8.5,
+                                                                Case == 1415 ~ 157,
+                                                                Case == 1645 ~ 1,
+                                                                Case == 1938 ~ 156,
+                                                                Case %in% c(1279, 1467, 1646) ~ NA_real_,
+                                                                TRUE ~ as.numeric(Handlungslatenz)
+                                                                )
+                                                ) %>% mutate(Erkrankungsalter = Alter - (Gesamtlatenz/52))
+
+
 #überflüssige Variablen entfernen
-latenz_data_num_cleaned <- subset(latenz_data_num_rename, 
+latenz_data_num_cleaned <- subset(latenz_data_num_numeric, 
                           select = - c(SERIAL, REF, QUESTNNR, MODE, 
                                        TIME001:TIME019, MAILSENT:Q_VIEWER, 
                                        MAXPAGE, MISSREL, TIME_RSI))
@@ -169,7 +200,7 @@ latenz_data_num_cleaned[latenz_data_num_cleaned == -9] <- NA
 
 #Variablen im richtigen Format speichern
 latenz_data_num_typed <- latenz_data_num_cleaned
-latenz_data_num_typed$Handlungslatenz <- as.numeric(latenz_data_num_cleaned$Erkenntnislatenz)
+latenz_data_num_typed$Handlungslatenz <- as.numeric(latenz_data_num_cleaned$Handlungslatenz)
 latenz_data_num_typed$Gesamtlatenz <- as.numeric(latenz_data_num_cleaned$Gesamtlatenz)
 latenz_data_num_typed$Datum <- as.Date(latenz_data_num_cleaned$Datum, format = "%Y-%m-%d %H:%M:%S")
 

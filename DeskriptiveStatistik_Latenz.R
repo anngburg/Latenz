@@ -5,6 +5,7 @@ library(rempsyc)
 library(flextable)
 library(apaTables)
 library(tidyverse)
+library(xlsx)
 
 latenz_data <- read_csv("latenz_data_complete.csv")
 
@@ -48,3 +49,8 @@ nice_table(Tabelle_Deskriptionen[ , ],
            title = c("Tabelle 1", "Deskriptive Statistiken"), 
            note = c("Depressivität wurde mittels des PHQ2 erfasst. Latenz ist in Wochen angegeben.")
            )
+
+table(latenz_data$Einschluss_Diagnose)
+table(latenz_data$Therapie)
+table(latenz_data$Erkenntnis)
+table(latenz_data$Erstkontakt)

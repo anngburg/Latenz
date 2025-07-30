@@ -6,6 +6,7 @@ library(tidyverse)
 #Histogramme für die Latenzen
 latenz_alle <- read.csv('Latenzen.csv', sep=';', fileEncoding='latin1', check.names=F)
 
+latenz_alle <- latenz_data
 class(latenz_alle$Gesamtlatenz)
 #Daten korrekt aufbereiten 
 latenz_alle <- latenz_alle %>%
@@ -21,7 +22,7 @@ latenz_alle$Erkenntnislatenz <- as.numeric(latenz_alle$Erkenntnislatenz)
 
 #Histogram Gesamtlatenz
 plot_GL <- ggplot(latenz_alle, aes(x=Gesamtlatenz)) +
-  geom_histogram(binwidth = 13, fill = "deepskyblue4", color = "white") +
+  geom_histogram(binwidth = 10, fill = "deepskyblue4", color = "white") +
   theme (panel.background = element_rect(fill = "white"), # Background color of plotting area
          panel.grid.major.y=element_line(color="gray90"), # Major horizontal grid lines
          panel.grid.minor.y=element_line(color="gray90"), # Minor horizontal grid lines
@@ -33,6 +34,7 @@ plot_GL <- ggplot(latenz_alle, aes(x=Gesamtlatenz)) +
   scale_x_continuous(breaks=seq(0, 1600, by = 52), limits=c(0, 1600)) +
   labs(title = "Gesamtlatenz", x = "Wochen", y = "Absolute Häufigkeit")
 
+plot_GL
 #Histogram Erkenntnislatenz
 plot_EL <- ggplot(latenz_alle, aes(x=Erkenntnislatenz)) +
   geom_histogram(binwidth = 6, fill = "maroon4", color = "white") +
