@@ -35,10 +35,6 @@ latenz_data <- latenz_data %>% filter(Gesamtlatenz < 1500)
 print(summary(latenz_data$Gesamtlatenz))
 print(str(latenz_data$Gesamtlatenz))
 
-barchart <- ggplot(data = anzahl, aes(x = Hürden, y = Anzahl))+
-  geom_col()
-
-barchart
 
 #kombinierten Plot erstellen
 HürdenxLatenz <- ggplot() +
@@ -47,8 +43,8 @@ HürdenxLatenz <- ggplot() +
   # Bar graph for counts on primary y-axis
   geom_bar(data = anzahl, aes(x = factor(Hürden), y = Anzahl), stat = "identity", fill = "pink3", alpha = 0.5) +
   # Boxplots on secondary y-axis
-  geom_boxplot(data = latenz_qual_long, aes(x = Hürden, y = Latenz / (1600/70)), fill = "lightblue", color = "skyblue4", width=0.4, linewidth = 0.6) + #definiert die Boxplots
-  stat_boxplot(data = latenz_qual_long, aes(x = Hürden, y = Latenz / (1600/70)), geom = "errorbar", color = "skyblue4", width=0.2, linewidth = 0.6) + #fügt errorbars hinzu
+  geom_boxplot(data = latenz_qual_long, aes(x = Hürden, y = Latenz / (1600/70)), fill = "lightblue", color = "skyblue4", width=0.4, linewidth = 0.8) + #definiert die Boxplots
+  stat_boxplot(data = latenz_qual_long, aes(x = Hürden, y = Latenz / (1600/70)), geom = "errorbar", color = "skyblue4", width=0.2, linewidth = 0.8) + #fügt errorbars hinzu
   stat_summary(data = latenz_qual_long, aes(x = Hürden, y = Latenz / (1600/70)), fun.y=mean, geom="point", shape=1, size=3, color="skyblue4") + #fügt einen Kreis beim Mittelwert hinzu
   # Adjust scales
   scale_y_continuous(
@@ -57,12 +53,12 @@ HürdenxLatenz <- ggplot() +
     sec.axis = sec_axis(~ . * (1600/70), name="Gesamtlatenz in Wochen", breaks=seq(0, 1600, by = 200)) #definiert die zwei y-Achsen
   ) +
   theme(text = element_text(family = "Arial"),
-        plot.title = element_text(size = 28),
-        axis.text.x = element_text(size=10, angle = 0, hjust = 0.5,margin=margin(t=-15), color="grey30"),
-        axis.text.y.left = element_text(size=14, color="palevioletred4"),
-        axis.text.y.right = element_text(size=14, color="skyblue4"),
-        axis.title.y.left = element_text(size = 18, color="palevioletred4"),
-        axis.title.y.right = element_text(size = 18, color="skyblue4"),
+        plot.title = element_text(size = 28, face = "bold"),
+        axis.text.x = element_text(size=15, angle = 0, hjust = 0.5,margin=margin(t=-15), color="grey30"),
+        axis.text.y.left = element_text(size=16, color="palevioletred4"),
+        axis.text.y.right = element_text(size=16, color="skyblue4"),
+        axis.title.y.left = element_text(size = 20, color="palevioletred4"),
+        axis.title.y.right = element_text(size = 20, color="skyblue4"),
         axis.title.x=element_text(size=16, color="grey30"),
         axis.ticks.x = element_blank(),
         axis.ticks.y.left = element_blank(),
@@ -74,7 +70,7 @@ HürdenxLatenz <- ggplot() +
         panel.grid.major.x=element_blank(),              # Remove major vertical grid lines
         panel.grid.minor.x=element_blank()               # Remove minor vertical grid lines
   ) +
-  labs(title = "Gesamtlatenz x Hürden", x = "Hürden")
+  labs(title = "Gesamtlatenz x Hürden", x = "")
 
 HürdenxLatenz
-ggsave("HürdenxLatenz.png", width = 12.3, height = 7.7, units = "in")
+ggsave("HürdenxLatenz.svg", HürdenxLatenz, width = 20, height = 9)
