@@ -37,20 +37,12 @@ Tabelle_Deskriptionen_statistic <- Tabelle_Deskriptionen_flipped |>
 Tabelle_Deskriptionen <- Tabelle_Deskriptionen_statistic |>
                 select(Med, AM, SD, Min, Max, N)
 
-temp <- c("Depressivität", "Gesamtlatenz", "Erkenntnislatenz", "Handlungslatenz")
-row.names(Tabelle_Deskriptionen) <- temp
-rm(temp)  
 
-Tabelle_Deskriptionen <- Tabelle_Deskriptionen |>
-            rownames_to_column("Konstrukt")
-
-#Tabelle in APA-Style ausdrucken
-nice_table(Tabelle_Deskriptionen[ , ], 
-           title = c("Tabelle 1", "Deskriptive Statistiken"), 
-           note = c("Depressivität wurde mittels des PHQ2 erfasst. Latenz ist in Wochen angegeben.")
-           )
-
+table(latenz_data$Tätigkeit)
+table(latenz_data$Berufsfeld)
 table(latenz_data$Einschluss_Diagnose)
 table(latenz_data$Therapie)
 table(latenz_data$Erkenntnis)
 table(latenz_data$Erstkontakt)
+latenz_data$Dauer <- (latenz_data$Dauer)/60
+descr(latenz_data$Dauer)

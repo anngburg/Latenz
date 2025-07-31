@@ -160,8 +160,8 @@ latenz_data_num_rename <- rename(latenz_data_num_raw,
        LetzteSeite = LASTPAGE
        )
 
-interim <- latenz_data_num_rename %>% select(Case, Alter, Gesamtlatenz, Handlungslatenz) %>% filter(!is.na(Gesamtlatenz) | !is.na(Handlungslatenz))
-write.xlsx(interim, "interim_numerisch.xlsx")
+#interim <- latenz_data_num_rename %>% select(Case, Alter, Gesamtlatenz, Handlungslatenz) %>% filter(!is.na(Gesamtlatenz) | !is.na(Handlungslatenz))
+#write.xlsx(interim, "interim_numerisch.xlsx")
 
 latenz_data_num_numeric <- latenz_data_num_rename %>% mutate(Gesamtlatenz = case_when(
                                                                 Case == 190 ~ 12.5,
@@ -238,11 +238,36 @@ latenz_data_num_erweitert <- mutate(latenz_data_num_typed,
 latenz_data_num_erweitert$Erhebungswelle <- as.factor(latenz_data_num_erweitert$Erhebungswelle)
 latenz_data_num_erweitert$Therapie <- as.factor(latenz_data_num_erweitert$Therapie)
 
+#interim <- latenz_data_num_erweitert %>% select(Case, Berufsfeld, Berufsfeld_anderes) 
+#interim <- latenz_data_num_erweitert %>% select(Case, Tätigkeit, Tätigkeit_anderes)
+
+latenz_data_num_erweitert <- latenz_data_num_erweitert %>% mutate(Berufsfeld = case_when(
+                  Case %in% c(1926, 1918, 860, 1830, 1507, 1519, 1491, 1315, 1652) ~ 1, #praktisch-technisch
+                  Case %in% c(943, 1672, 620, 978, 1442, 1769, 1704, 307, 1962) ~ 2, #wissenschaftlich-forschend
+                  Case %in% c(1952, 1263) ~ 3, #künstlerisch-sprachlich
+                  Case %in% c(1454) ~ 4, #sozial-erziehend-pflegend
+                  Case %in% c(1674, 1906, 699) ~ 5, #wirtschaftlich
+                  Case %in% c(1029, 1687, 1953, 1415, 190) ~ 6, #verwaltend
+                  Case %in% c(1910) ~ 7, #rechtlich
+                  Case %in% c() ~ 8, #Anderes
+                  TRUE ~ Berufsfeld)) %>% mutate(Tätigkeit = case_when(
+                  Case %in% c(1952, 1454, 1518) ~ 1, #keine Tätigkeit (arbeitsunfähig)
+                  Case %in% c() ~ 2, #keine Tätigkeit (arbeitssuchend)
+                  Case %in% c() ~ 3, #Schule
+                  Case %in% c() ~ 4, #Ausbildung
+                  Case %in% c(1275, 1189) ~ 5, #Studium
+                  Case %in% c(1687, 1830, 1028, 1467, 1317, 1507, 190, 1938) ~ 6, #Angestelltentätigkeit/Beamtet
+                  Case %in% c() ~ 7, #Selbstständigkeit
+                  Case %in% c() ~ 8, #Rente
+                  Case %in% c() ~ 9, #Anderes
+                  TRUE ~ Tätigkeit))
+
+
 #..._anderes Variablen umcodieren
 #inspect_latenz_Erstkontakt <- latenz_data_num_erweitert |> filter(Erstkontakt == 7) |>
   #select(Case, Erstkontakt, Erstkontakt_anderes)
 
-latenz_data_num_erweitert <- latenz_data_num_erweitert |> mutate(Erstkontakt = case_when(
+latenz_data_num_erweitert <- latenz_data_num_erweitert %>% mutate(Erstkontakt = case_when(
                    Case %in% c() ~ 1, #1 = Hausarzt
                    Case %in% c(943, 998) ~ 2, #2 = 116117 bzw. Hotline o.ä.
                    Case %in% c(1518) ~ 3, #3 = Psychotherapie oder Psychiatrische Praxis
