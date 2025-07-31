@@ -212,27 +212,27 @@ latenz_data_num_scaled$PHQ2_02 <- latenz_data_num_scaled$PHQ2_02 - 1
 latenz_data_num_scaled <- latenz_data_num_scaled %>% mutate(across(NGK_01:NGK_12, ~ifelse(. %in% c(1, 2), 0, ifelse(. %in% c(3, 4), 1, NA))))
 
 #Mittel und Summenwerte, sowie Variablen für Erhebungswelle und Anzahl NAs berechnen
-latenz_data_num_erweitert <- mutate(latenz_data_num_typed,
+latenz_data_num_erweitert <- latenz_data_num_scaled %>% mutate(
                                     Erkenntnislatenz = Gesamtlatenz - Handlungslatenz,
-                                    Kontaktangst_MW = rowMeans(select(latenz_data_num_typed, Kontaktangst_01:Kontaktangst_05), na.rm = TRUE),
-                                    BHSS_EuK_MW = rowMeans(select(latenz_data_num_typed, BHSS_EuK_01:BHSS_EuK_10), na.rm = TRUE),
-                                    BHSS_RuP_MW = rowMeans(select(latenz_data_num_typed, BHSS_RuP_01:BHSS_RuP_06), na.rm = TRUE),
-                                    BHSS_GefK_MW = rowMeans(select(latenz_data_num_typed, BHSS_GefK_01:BHSS_GefK_04), na.rm = TRUE),
-                                    PHQ2_Sum = rowSums(select(latenz_data_num_typed, PHQ2_01:PHQ2_02), na.rm = TRUE),
-                                    SEK_Auf_MW = rowMeans(select(latenz_data_num_typed, SEK_Auf_01:SEK_Auf_03), na.rm = TRUE),
-                                    SEK_Klar_MW = rowMeans(select(latenz_data_num_typed, SEK_Klar_01:SEK_Klar_03), na.rm = TRUE),
-                                    SEK_Verst_MW = rowMeans(select(latenz_data_num_typed, SEK_Verst_01:SEK_Verst_03), na.rm = TRUE),
-                                    psyGK_MW = rowMeans(select(latenz_data_num_typed, psyGK_01:psyGK_07), na.rm = TRUE),
-                                    NGK_Sum = rowSums(select(latenz_data_num_typed, NGK_01:NGK_12), na.rm = TRUE),
-                                    DepSter_Lit_MW = rowMeans(select(latenz_data_num_typed, DepSter_Lit_01:DepSter_Lit_06), na.rm = TRUE),
-                                    DepSter_Mis_MW = rowMeans(select(latenz_data_num_typed, DepSter_Mis_01:DepSter_Mis_08), na.rm = TRUE),
-                                    TMF_MW = rowMeans(select(latenz_data_num_typed, TMF_01:TMF_06), na.rm = TRUE),
-                                    IASSR_MW = rowMeans(select(latenz_data_num_typed, IASSR_01:IASSR_06), na.rm = TRUE),
-                                    SupportSeeking_MW = rowMeans(select(latenz_data_num_typed, SupportSeeking_01:SupportSeeking_05), na.rm = TRUE),
-                                    ASKU_MW = rowMeans(select(latenz_data_num_typed, ASKU_01:ASKU_03), na.rm = TRUE),
-                                    SozU_MW = rowMeans(select(latenz_data_num_typed, SozU_01:SozU_06), na.rm = TRUE),
+                                    Kontaktangst_MW = rowMeans(select(., Kontaktangst_01:Kontaktangst_05), na.rm = TRUE),
+                                    BHSS_EuK_MW = rowMeans(select(., BHSS_EuK_01:BHSS_EuK_10), na.rm = TRUE),
+                                    BHSS_RuP_MW = rowMeans(select(., BHSS_RuP_01:BHSS_RuP_06), na.rm = TRUE),
+                                    BHSS_GefK_MW = rowMeans(select(., BHSS_GefK_01:BHSS_GefK_04), na.rm = TRUE),
+                                    PHQ2_Sum = rowSums(select(., PHQ2_01:PHQ2_02), na.rm = TRUE),
+                                    SEK_Auf_MW = rowMeans(select(., SEK_Auf_01:SEK_Auf_03), na.rm = TRUE),
+                                    SEK_Klar_MW = rowMeans(select(., SEK_Klar_01:SEK_Klar_03), na.rm = TRUE),
+                                    SEK_Verst_MW = rowMeans(select(., SEK_Verst_01:SEK_Verst_03), na.rm = TRUE),
+                                    psyGK_MW = rowMeans(select(., psyGK_01:psyGK_07), na.rm = TRUE),
+                                    NGK_Sum = rowSums(select(., NGK_01:NGK_12), na.rm = TRUE),
+                                    DepSter_Lit_MW = rowMeans(select(., DepSter_Lit_01:DepSter_Lit_06), na.rm = TRUE),
+                                    DepSter_Mis_MW = rowMeans(select(., DepSter_Mis_01:DepSter_Mis_08), na.rm = TRUE),
+                                    TMF_MW = rowMeans(select(., TMF_01:TMF_06), na.rm = TRUE),
+                                    IASSR_MW = rowMeans(select(., IASSR_01:IASSR_06), na.rm = TRUE),
+                                    SupportSeeking_MW = rowMeans(select(., SupportSeeking_01:SupportSeeking_05), na.rm = TRUE),
+                                    ASKU_MW = rowMeans(select(., ASKU_01:ASKU_03), na.rm = TRUE),
+                                    SozU_MW = rowMeans(select(., SozU_01:SozU_06), na.rm = TRUE),
                                     Erhebungswelle = ifelse(year(Datum) == 2024, 1, ifelse (year(Datum) == 2025, 2, NA)),
-                                    NAs = rowSums(is.na(latenz_data_num_typed))
+                                    NAs = rowSums(is.na(.))
                                     )
 
 latenz_data_num_erweitert$Erhebungswelle <- as.factor(latenz_data_num_erweitert$Erhebungswelle)
@@ -297,3 +297,4 @@ latenz_data_complete <- latenz_data_num_erweitert |>
                           filter(NAs < 25)
 
 write_csv(latenz_data_complete, "latenz_data_complete.csv")
+
