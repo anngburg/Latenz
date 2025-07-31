@@ -160,8 +160,8 @@ latenz_data_num_rename <- rename(latenz_data_num_raw,
        LetzteSeite = LASTPAGE
        )
 
-interim <- latenz_data_num_rename %>% select(Case, Alter, Gesamtlatenz, Handlungslatenz) %>% filter(!is.na(Gesamtlatenz) | !is.na(Handlungslatenz))
-write.xlsx(interim, "interim_numerisch.xlsx")
+#interim <- latenz_data_num_rename %>% select(Case, Alter, Gesamtlatenz, Handlungslatenz) %>% filter(!is.na(Gesamtlatenz) | !is.na(Handlungslatenz))
+#write.xlsx(interim, "interim_numerisch.xlsx")
 
 latenz_data_num_numeric <- latenz_data_num_rename %>% mutate(Gesamtlatenz = case_when(
                                                                 Case == 190 ~ 12.5,
@@ -212,37 +212,62 @@ latenz_data_num_scaled$PHQ2_02 <- latenz_data_num_scaled$PHQ2_02 - 1
 latenz_data_num_scaled <- latenz_data_num_scaled %>% mutate(across(NGK_01:NGK_12, ~ifelse(. %in% c(1, 2), 0, ifelse(. %in% c(3, 4), 1, NA))))
 
 #Mittel und Summenwerte, sowie Variablen für Erhebungswelle und Anzahl NAs berechnen
-latenz_data_num_erweitert <- mutate(latenz_data_num_typed,
+latenz_data_num_erweitert <- latenz_data_num_scaled %>% mutate(
                                     Erkenntnislatenz = Gesamtlatenz - Handlungslatenz,
-                                    Kontaktangst_MW = rowMeans(select(latenz_data_num_typed, Kontaktangst_01:Kontaktangst_05), na.rm = TRUE),
-                                    BHSS_EuK_MW = rowMeans(select(latenz_data_num_typed, BHSS_EuK_01:BHSS_EuK_10), na.rm = TRUE),
-                                    BHSS_RuP_MW = rowMeans(select(latenz_data_num_typed, BHSS_RuP_01:BHSS_RuP_06), na.rm = TRUE),
-                                    BHSS_GefK_MW = rowMeans(select(latenz_data_num_typed, BHSS_GefK_01:BHSS_GefK_04), na.rm = TRUE),
-                                    PHQ2_Sum = rowSums(select(latenz_data_num_typed, PHQ2_01:PHQ2_02), na.rm = TRUE),
-                                    SEK_Auf_MW = rowMeans(select(latenz_data_num_typed, SEK_Auf_01:SEK_Auf_03), na.rm = TRUE),
-                                    SEK_Klar_MW = rowMeans(select(latenz_data_num_typed, SEK_Klar_01:SEK_Klar_03), na.rm = TRUE),
-                                    SEK_Verst_MW = rowMeans(select(latenz_data_num_typed, SEK_Verst_01:SEK_Verst_03), na.rm = TRUE),
-                                    psyGK_MW = rowMeans(select(latenz_data_num_typed, psyGK_01:psyGK_07), na.rm = TRUE),
-                                    NGK_Sum = rowSums(select(latenz_data_num_typed, NGK_01:NGK_12), na.rm = TRUE),
-                                    DepSter_Lit_MW = rowMeans(select(latenz_data_num_typed, DepSter_Lit_01:DepSter_Lit_06), na.rm = TRUE),
-                                    DepSter_Mis_MW = rowMeans(select(latenz_data_num_typed, DepSter_Mis_01:DepSter_Mis_08), na.rm = TRUE),
-                                    TMF_MW = rowMeans(select(latenz_data_num_typed, TMF_01:TMF_06), na.rm = TRUE),
-                                    IASSR_MW = rowMeans(select(latenz_data_num_typed, IASSR_01:IASSR_06), na.rm = TRUE),
-                                    SupportSeeking_MW = rowMeans(select(latenz_data_num_typed, SupportSeeking_01:SupportSeeking_05), na.rm = TRUE),
-                                    ASKU_MW = rowMeans(select(latenz_data_num_typed, ASKU_01:ASKU_03), na.rm = TRUE),
-                                    SozU_MW = rowMeans(select(latenz_data_num_typed, SozU_01:SozU_06), na.rm = TRUE),
+                                    Kontaktangst_MW = rowMeans(select(., Kontaktangst_01:Kontaktangst_05), na.rm = TRUE),
+                                    BHSS_EuK_MW = rowMeans(select(., BHSS_EuK_01:BHSS_EuK_10), na.rm = TRUE),
+                                    BHSS_RuP_MW = rowMeans(select(., BHSS_RuP_01:BHSS_RuP_06), na.rm = TRUE),
+                                    BHSS_GefK_MW = rowMeans(select(., BHSS_GefK_01:BHSS_GefK_04), na.rm = TRUE),
+                                    PHQ2_Sum = rowSums(select(., PHQ2_01:PHQ2_02), na.rm = TRUE),
+                                    SEK_Auf_MW = rowMeans(select(., SEK_Auf_01:SEK_Auf_03), na.rm = TRUE),
+                                    SEK_Klar_MW = rowMeans(select(., SEK_Klar_01:SEK_Klar_03), na.rm = TRUE),
+                                    SEK_Verst_MW = rowMeans(select(., SEK_Verst_01:SEK_Verst_03), na.rm = TRUE),
+                                    psyGK_MW = rowMeans(select(., psyGK_01:psyGK_07), na.rm = TRUE),
+                                    NGK_Sum = rowSums(select(., NGK_01:NGK_12), na.rm = TRUE),
+                                    DepSter_Lit_MW = rowMeans(select(., DepSter_Lit_01:DepSter_Lit_06), na.rm = TRUE),
+                                    DepSter_Mis_MW = rowMeans(select(., DepSter_Mis_01:DepSter_Mis_08), na.rm = TRUE),
+                                    TMF_MW = rowMeans(select(., TMF_01:TMF_06), na.rm = TRUE),
+                                    IASSR_MW = rowMeans(select(., IASSR_01:IASSR_06), na.rm = TRUE),
+                                    SupportSeeking_MW = rowMeans(select(., SupportSeeking_01:SupportSeeking_05), na.rm = TRUE),
+                                    ASKU_MW = rowMeans(select(., ASKU_01:ASKU_03), na.rm = TRUE),
+                                    SozU_MW = rowMeans(select(., SozU_01:SozU_06), na.rm = TRUE),
                                     Erhebungswelle = ifelse(year(Datum) == 2024, 1, ifelse (year(Datum) == 2025, 2, NA)),
-                                    NAs = rowSums(is.na(latenz_data_num_typed))
+                                    NAs = rowSums(is.na(.))
                                     )
 
 latenz_data_num_erweitert$Erhebungswelle <- as.factor(latenz_data_num_erweitert$Erhebungswelle)
 latenz_data_num_erweitert$Therapie <- as.factor(latenz_data_num_erweitert$Therapie)
 
+#interim <- latenz_data_num_erweitert %>% select(Case, Berufsfeld, Berufsfeld_anderes) 
+#interim <- latenz_data_num_erweitert %>% select(Case, Tätigkeit, Tätigkeit_anderes)
+
+latenz_data_num_erweitert <- latenz_data_num_erweitert %>% mutate(Berufsfeld = case_when(
+                  Case %in% c(1926, 1918, 860, 1830, 1507, 1519, 1491, 1315, 1652) ~ 1, #praktisch-technisch
+                  Case %in% c(943, 1672, 620, 978, 1442, 1769, 1704, 307, 1962) ~ 2, #wissenschaftlich-forschend
+                  Case %in% c(1952, 1263) ~ 3, #künstlerisch-sprachlich
+                  Case %in% c(1454) ~ 4, #sozial-erziehend-pflegend
+                  Case %in% c(1674, 1906, 699) ~ 5, #wirtschaftlich
+                  Case %in% c(1029, 1687, 1953, 1415, 190) ~ 6, #verwaltend
+                  Case %in% c(1910) ~ 7, #rechtlich
+                  Case %in% c() ~ 8, #Anderes
+                  TRUE ~ Berufsfeld)) %>% mutate(Tätigkeit = case_when(
+                  Case %in% c(1952, 1454, 1518) ~ 1, #keine Tätigkeit (arbeitsunfähig)
+                  Case %in% c() ~ 2, #keine Tätigkeit (arbeitssuchend)
+                  Case %in% c() ~ 3, #Schule
+                  Case %in% c() ~ 4, #Ausbildung
+                  Case %in% c(1275, 1189) ~ 5, #Studium
+                  Case %in% c(1687, 1830, 1028, 1467, 1317, 1507, 190, 1938) ~ 6, #Angestelltentätigkeit/Beamtet
+                  Case %in% c() ~ 7, #Selbstständigkeit
+                  Case %in% c() ~ 8, #Rente
+                  Case %in% c() ~ 9, #Anderes
+                  TRUE ~ Tätigkeit))
+
+
 #..._anderes Variablen umcodieren
 #inspect_latenz_Erstkontakt <- latenz_data_num_erweitert |> filter(Erstkontakt == 7) |>
   #select(Case, Erstkontakt, Erstkontakt_anderes)
 
-latenz_data_num_erweitert <- latenz_data_num_erweitert |> mutate(Erstkontakt = case_when(
+latenz_data_num_erweitert <- latenz_data_num_erweitert %>% mutate(Erstkontakt = case_when(
                    Case %in% c() ~ 1, #1 = Hausarzt
                    Case %in% c(943, 998) ~ 2, #2 = 116117 bzw. Hotline o.ä.
                    Case %in% c(1518) ~ 3, #3 = Psychotherapie oder Psychiatrische Praxis
@@ -272,3 +297,4 @@ latenz_data_complete <- latenz_data_num_erweitert |>
                           filter(NAs < 25)
 
 write_csv(latenz_data_complete, "latenz_data_complete.csv")
+
