@@ -1,10 +1,10 @@
 install.packages("rempsyc")
 install.packages("flextable")
 install.packages("apaTables")
+library(summarytools)
+
+
 latenz_data <- read_csv("latenz_data_complete.csv")
-
-
-
 
 ####### Deskriptive Kennwerte der Fragebögen & Skalen zusammenfassen #######
 Deskriptionen_Tabelle <- latenz_data %>% select(PHQ2_Sum, Kontaktangst_MW, BHSS_RuP_MW, BHSS_EuK_MW, BHSS_GefK_MW, SEK_Auf_MW, SEK_Klar_MW, SEK_Verst_MW,
@@ -101,7 +101,7 @@ Deskriptionen_Tabelle <- cbind(Deskriptionen_Tabelle [, "N", drop=FALSE], Reliab
 colnames(Deskriptionen_Tabelle) [2] = "Reliabilität"
 
 write.xlsx(Deskriptionen_Tabelle, "Deskriptionen & Reliabilitäten.xlsx")
-###### Erweiterte Soziodemographie ######
+####### Erweiterte Soziodemographie ######
 table(latenz_data$Tätigkeit)
 table(latenz_data$Berufsfeld)
 table(latenz_data$Einschluss_Diagnose)
@@ -110,3 +110,153 @@ table(latenz_data$Erkenntnis)
 table(latenz_data$Erstkontakt)
 latenz_data$Dauer <- (latenz_data$Dauer)/60
 descr(latenz_data$Dauer)
+
+####### Deskriptionen der Latenz x offene #######
+# H - Gesamtlatenz
+latenz_qual_Hürden_GL <- read.csv("HürdenxLatenz_daten_GL.csv", sep=';', fileEncoding = "UTF-8", check.names=F)
+
+Deskriptionen_Hürden_GL <- data.frame(t(latenz_qual_Hürden_GL)) 
+
+Deskriptionen_Hürden_GL <- Deskriptionen_Hürden_GL %>%
+  mutate_if(is.numeric, round, digits = 2) %>%
+  rowwise() %>%
+  mutate(
+    N = sum(!is.na(c_across(X1:X70))),
+    AM = mean(c_across(X1:X70), na.rm = TRUE),
+    Med = median(c_across(X1:X70), na.rm = TRUE),
+    Min = min(c_across(X1:X70), na.rm = TRUE),
+    Max = max(c_across(X1:X70), na.rm = TRUE),
+  ) %>% mutate_if(is.numeric, round, digits = 2) %>% select(N, AM, Med, Min, Max)
+
+Deskriptionen_Hürden_GL <- Deskriptionen_Hürden_GL %>% mutate(Spanne = paste0("[", Min, "-", Max, "]")) %>% select(-Min, -Max)
+
+Deskriptionen_Hürden_GL <- as.matrix(Deskriptionen_Hürden_GL)
+
+Zeilenbeschriftung_H <- c("Wartezeit/ Therapeut finden", "Eingestehen/ Erkennen der Erkrankung/ dass man Hilfe benötigt", "Scham/ Angst", 
+                          "Stigmatisierung (von Gesellschaft, Familie)", "Depressive Symptome", "Fehlendes Wissen & Informationen", 
+                          "Kein Vertrauen in die Art der Hilfe", "Diagnose bekommen (Haus-/Fachärzte finden keine Ursache)", "Keine Hürden", "Sonstiges")
+
+row.names(Deskriptionen_Hürden_GL) <- Zeilenbeschriftung_H
+
+# H - Erkenntnislatenz
+latenz_qual_Hürden_EL <- read.csv('HürdenxLatenz_daten_EL.csv', sep=';', fileEncoding='latin1', check.names=F)
+
+Deskriptionen_Hürden_EL <- data.frame(t(latenz_qual_Hürden_EL)) 
+
+Deskriptionen_Hürden_EL <- Deskriptionen_Hürden_EL %>%
+  mutate_if(is.numeric, round, digits = 2) %>%
+  rowwise() %>%
+  mutate(
+    N = sum(!is.na(c_across(X1:X70))),
+    AM = mean(c_across(X1:X70), na.rm = TRUE),
+    Med = median(c_across(X1:X70), na.rm = TRUE),
+    Min = min(c_across(X1:X70), na.rm = TRUE),
+    Max = max(c_across(X1:X70), na.rm = TRUE),
+  ) %>% mutate_if(is.numeric, round, digits = 2) %>% select(N, AM, Med, Min, Max)
+
+Deskriptionen_Hürden_EL <- Deskriptionen_Hürden_EL %>% mutate(Spanne = paste0("[", Min, "-", Max, "]")) %>% select(-Min, -Max)
+
+Deskriptionen_Hürden_EL <- as.matrix(Deskriptionen_Hürden_EL)
+
+row.names(Deskriptionen_Hürden_EL) <- Zeilenbeschriftung_H
+
+# H - Handlungslatenz
+latenz_qual_Hürden_HL <- read.csv('HürdenxLatenz_daten_HL.csv', sep=';', fileEncoding='latin1', check.names=F)
+
+Deskriptionen_Hürden_HL <- data.frame(t(latenz_qual_Hürden_HL)) 
+
+Deskriptionen_Hürden_HL <- Deskriptionen_Hürden_HL %>%
+  mutate_if(is.numeric, round, digits = 2) %>%
+  rowwise() %>%
+  mutate(
+    N = sum(!is.na(c_across(X1:X70))),
+    AM = mean(c_across(X1:X70), na.rm = TRUE),
+    Med = median(c_across(X1:X70), na.rm = TRUE),
+    Min = min(c_across(X1:X70), na.rm = TRUE),
+    Max = max(c_across(X1:X70), na.rm = TRUE),
+  ) %>% mutate_if(is.numeric, round, digits = 2) %>% select(N, AM, Med, Min, Max)
+
+Deskriptionen_Hürden_HL <- Deskriptionen_Hürden_HL %>% mutate(Spanne = paste0("[", Min, "-", Max, "]")) %>% select(-Min, -Max)
+
+Deskriptionen_Hürden_HL <- as.matrix(Deskriptionen_Hürden_HL)
+
+row.names(Deskriptionen_Hürden_HL) <- Zeilenbeschriftung_H
+
+Deskriptionen_Hürden <- cbind(Deskriptionen_Hürden_GL, Deskriptionen_Hürden_EL, Deskriptionen_Hürden_HL)
+
+write.xlsx(Deskriptionen_Hürden, "Deskriptionen_LatenzxHürden.xlsx")
+
+### Unterstützung
+
+# U - Gesamtlatenz
+latenz_qual_Unterstützung_GL <- read.csv('UnterstützungxLatenz_daten_GL.csv', sep = ";", check.names=F)
+
+Deskriptionen_Unterstützung_GL <- data.frame(t(latenz_qual_Unterstützung_GL)) 
+
+Deskriptionen_Unterstützung_GL <- Deskriptionen_Unterstützung_GL %>%
+  mutate_if(is.numeric, round, digits = 2) %>%
+  rowwise() %>%
+  mutate(
+    N = sum(!is.na(c_across(X1:X70))),
+    AM = mean(c_across(X1:X70), na.rm = TRUE),
+    Med = median(c_across(X1:X70), na.rm = TRUE),
+    Min = min(c_across(X1:X70), na.rm = TRUE),
+    Max = max(c_across(X1:X70), na.rm = TRUE),
+  ) %>% mutate_if(is.numeric, round, digits = 2) %>% select(N, AM, Med, Min, Max)
+
+Deskriptionen_Unterstützung_GL <- Deskriptionen_Unterstützung_GL %>% mutate(Spanne = paste0("[", Min, "-", Max, "]")) %>% select(-Min, -Max)
+
+Deskriptionen_Unterstützung_GL <- as.matrix(Deskriptionen_Unterstützung_GL)
+
+Zeilenbeschriftung_U <- c("Andere Person", "Starke Symptome/ Suizidalität", "Insitutionelle Hilfe", "einschneidende Lebensereignisse", 
+                          "negative Auswirkungen auf Arbeit/ Studium/ etc.", "Repräsentation in der Öffentlichkeit/ Identifikation mit Betroffenen", 
+                          "Zusammenbruch", "Keine", "Sonstiges")
+
+row.names(Deskriptionen_Unterstützung_GL) <- Zeilenbeschriftung_U
+
+# H - Erkenntnislatenz
+latenz_qual_Unterstützung_EL <- read.csv('UnterstützungxLatenz_daten_EL.csv', sep=';', fileEncoding='latin1', check.names=F)
+
+Deskriptionen_Unterstützung_EL <- data.frame(t(latenz_qual_Unterstützung_EL)) 
+
+Deskriptionen_Unterstützung_EL <- Deskriptionen_Unterstützung_EL %>%
+  mutate_if(is.numeric, round, digits = 2) %>%
+  rowwise() %>%
+  mutate(
+    N = sum(!is.na(c_across(X1:X70))),
+    AM = mean(c_across(X1:X70), na.rm = TRUE),
+    Med = median(c_across(X1:X70), na.rm = TRUE),
+    Min = min(c_across(X1:X70), na.rm = TRUE),
+    Max = max(c_across(X1:X70), na.rm = TRUE),
+  ) %>% mutate_if(is.numeric, round, digits = 2) %>% select(N, AM, Med, Min, Max)
+
+Deskriptionen_Unterstützung_EL <- Deskriptionen_Unterstützung_EL %>% mutate(Spanne = paste0("[", Min, "-", Max, "]")) %>% select(-Min, -Max)
+
+Deskriptionen_Unterstützung_EL <- as.matrix(Deskriptionen_Unterstützung_EL)
+
+row.names(Deskriptionen_Unterstützung_EL) <- Zeilenbeschriftung_U
+
+# H - Handlungslatenz
+latenz_qual_Unterstützung_HL <- read.csv('UnterstützungxLatenz_daten_HL.csv', sep=';', fileEncoding='latin1', check.names=F)
+
+Deskriptionen_Unterstützung_HL <- data.frame(t(latenz_qual_Unterstützung_HL)) 
+
+Deskriptionen_Unterstützung_HL <- Deskriptionen_Unterstützung_HL %>%
+  mutate_if(is.numeric, round, digits = 2) %>%
+  rowwise() %>%
+  mutate(
+    N = sum(!is.na(c_across(X1:X70))),
+    AM = mean(c_across(X1:X70), na.rm = TRUE),
+    Med = median(c_across(X1:X70), na.rm = TRUE),
+    Min = min(c_across(X1:X70), na.rm = TRUE),
+    Max = max(c_across(X1:X70), na.rm = TRUE),
+  ) %>% mutate_if(is.numeric, round, digits = 2) %>% select(N, AM, Med, Min, Max)
+
+Deskriptionen_Unterstützung_HL <- Deskriptionen_Unterstützung_HL %>% mutate(Spanne = paste0("[", Min, "-", Max, "]")) %>% select(-Min, -Max)
+
+Deskriptionen_Unterstützung_HL <- as.matrix(Deskriptionen_Unterstützung_HL)
+
+row.names(Deskriptionen_Unterstützung_HL) <- Zeilenbeschriftung_U
+
+Deskriptionen_Unterstützung <- cbind(Deskriptionen_Unterstützung_GL, Deskriptionen_Unterstützung_EL, Deskriptionen_Unterstützung_HL)
+write.xlsx(Deskriptionen_Unterstützung, "Deskriptionen_LatenzxUnterstützung.xlsx")
