@@ -7,7 +7,7 @@ library(tidyverse)
 #setwd('C:/Users/ann-k/sciebo/Arbeit/08 Promotion/05_Q2&3 2024 - BAs & Empra/Ergebnisse')
 
 #datensatz einlesen
-latenz_qual <- read.csv('latenz_Daten.csv', sep=';', fileEncoding='latin1', check.names=F)
+latenz_qual <- read.csv('HürdenxLatenz_daten_GL.csv', sep=';', fileEncoding='latin1', check.names=F)
 
 #daten vorbereiten
 anzahl_nennungen <- sapply(latenz_qual, function(x) sum(!is.na(x)))
@@ -38,19 +38,19 @@ print(str(latenz_data$Gesamtlatenz))
 
 #kombinierten Plot erstellen
 HürdenxLatenz <- ggplot() +
-  geom_hline(yintercept = 166 / 30, color = "skyblue3", linewidth = 1, alpha = 0.5, linetype = 3) +
-  geom_hline(yintercept = 88 / 30, color = "skyblue3", linewidth = 1, alpha = 0.5)+
+  geom_hline(yintercept = 166 / 17, color = "skyblue3", linewidth = 1, alpha = 0.5, linetype = 3) +
+  geom_hline(yintercept = 88 / 15, color = "skyblue3", linewidth = 1, alpha = 0.5)+
   # Bar graph for counts on primary y-axis
   geom_bar(data = anzahl, aes(x = factor(Hürden), y = Anzahl), stat = "identity", fill = "pink3", alpha = 0.5) +
   # Boxplots on secondary y-axis
-  geom_boxplot(data = latenz_qual_long, aes(x = Hürden, y = Latenz / (1600/70)), fill = "lightblue", color = "skyblue4", width=0.4, linewidth = 0.8) + #definiert die Boxplots
-  stat_boxplot(data = latenz_qual_long, aes(x = Hürden, y = Latenz / (1600/70)), geom = "errorbar", color = "skyblue4", width=0.2, linewidth = 0.8) + #fügt errorbars hinzu
-  stat_summary(data = latenz_qual_long, aes(x = Hürden, y = Latenz / (1600/70)), fun.y=mean, geom="point", shape=1, size=3, color="skyblue4") + #fügt einen Kreis beim Mittelwert hinzu
+  geom_boxplot(data = latenz_qual_long, aes(x = Hürden, y = Latenz / (1000/70)), fill = "lightblue", color = "skyblue4", width=0.4, linewidth = 0.8) + #definiert die Boxplots
+  stat_boxplot(data = latenz_qual_long, aes(x = Hürden, y = Latenz / (1000/70)), geom = "errorbar", color = "skyblue4", width=0.2, linewidth = 0.8) + #fügt errorbars hinzu
+  stat_summary(data = latenz_qual_long, aes(x = Hürden, y = Latenz / (1000/70)), fun.y=mean, geom="point", shape=1, size=3, color="skyblue4") + #fügt einen Kreis beim Mittelwert hinzu
   # Adjust scales
   scale_y_continuous(
     name = "Häufigkeit der Nennungen", breaks=seq(0, 70, by = 5),
     limits = c(0, 70),
-    sec.axis = sec_axis(~ . * (1600/70), name="Gesamtlatenz in Wochen", breaks=seq(0, 1600, by = 200)) #definiert die zwei y-Achsen
+    sec.axis = sec_axis(~ . * (1000/70), name="Gesamtlatenz in Wochen", breaks=seq(0, 1000, by = 200)) #definiert die zwei y-Achsen
   ) +
   theme(text = element_text(family = "Arial"),
         plot.title = element_text(size = 28, face = "bold"),

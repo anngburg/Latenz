@@ -29,18 +29,18 @@ print(names(latenz_qual_long))
 
 #kombinierten Plot erstellen
 UnterstützungxLatenz <- ggplot() +
-  geom_hline(yintercept = 180 / 10, color = "skyblue3", linewidth = 1, alpha = 0.5) +
-  geom_hline(yintercept = 80 / 10, color = "skyblue3", linewidth = 1, alpha = 0.5, linetype = 3) +
+  geom_hline(yintercept = 180 / 16, color = "skyblue3", linewidth = 1, alpha = 0.5, linetype = 3) +
+  geom_hline(yintercept = 80 / 19, color = "skyblue3", linewidth = 1, alpha = 0.5) +
   # Bar graph for counts on primary y-axis
   geom_bar(data = anzahl, aes(x = factor(Unterstützung), y = Anzahl), stat = "identity", fill = "palegreen3", alpha = 0.5) +
   # Boxplots on secondary y-axis
-  geom_boxplot(data = latenz_qual_long, aes(x = Unterstützung, y = Latenz / (1000/100)), fill = "lightblue", color = "skyblue4", width=0.4, linewidth = 0.8) + #definiert die Boxplots
-  stat_boxplot(data = latenz_qual_long, aes(x = Unterstützung, y = Latenz / (1000/100)), geom = "errorbar", color = "skyblue4", width=0.2, linewidth = 0.8) + #fügt errorbars hinzu
-  stat_summary(data = latenz_qual_long, aes(x = Unterstützung, y = Latenz / (1000/100)), fun.y=mean, geom="point", shape=1, size=3, color="skyblue4") +
+  geom_boxplot(data = latenz_qual_long, aes(x = Unterstützung, y = Latenz / (1600/100)), fill = "lightblue", color = "skyblue4", width=0.4, linewidth = 0.8) + #definiert die Boxplots
+  stat_boxplot(data = latenz_qual_long, aes(x = Unterstützung, y = Latenz / (1600/100)), geom = "errorbar", color = "skyblue4", width=0.2, linewidth = 0.8) + #fügt errorbars hinzu
+  stat_summary(data = latenz_qual_long, aes(x = Unterstützung, y = Latenz / (1600/100)), fun.y=mean, geom="point", shape=1, size=3, color="skyblue4") +
   # Adjust scales
   scale_y_continuous(
     name = "Häufigkeit der Nennungen", breaks=seq(0, 100, by = 5), limits = c(0, 100), #definiert die erste y-Achse
-    sec.axis = sec_axis(~ . * (1000/100), name="Gesamtlatenz in Wochen", breaks=seq(0, 1000, by = 100)) #definiert die zweite y-Achse
+    sec.axis = sec_axis(~ . * (1600/100), name="Gesamtlatenz in Wochen", breaks=seq(0, 1600, by = 100)) #definiert die zweite y-Achse
   ) +
   theme(text = element_text(family = "Arial"),
         plot.title = element_text(size = 28, face = "bold"),
