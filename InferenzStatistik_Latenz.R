@@ -21,9 +21,16 @@ Latenz_Interkorr <- apa.cor.table(
   latenz_data_corr,
   filename = "Latenz_Interkorr.doc",
   table.number = 1,
-  show.conf.interval = FALSE, # FALSE ist hier nicht mehr möglich, man muss sich die ConfigInt ausgeben lassen
+  show.conf.interval = TRUE, # FALSE ist hier nicht mehr möglich, man muss sich die ConfigInt ausgeben lassen
   show.sig.stars = TRUE,
   landscape = TRUE)
+
+n_matrix <- crossprod(!is.na(latenz_data_corr))
+
+# Freiheitsgrade
+df_matrix <- n_matrix - 2
+
+df_matrix
 
 write.xlsx(Latenz_Interkorr, "Interkorrelationstabelle.xlsx")
 
